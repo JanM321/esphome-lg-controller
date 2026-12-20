@@ -63,7 +63,7 @@ The `hardware-tiny/` PCB can be ordered from [JLCPCB](https://cart.jlcpcb.com/qu
 
 This revision has a known issue: a 22 uF capacitor is missing at the regulator output (see [this comment](https://github.com/JanM321/esphome-lg-controller/issues/156#issuecomment-4621919638) for details). It is fairly straightforward to rework the PCB to add a capacitor, see [this comment](https://github.com/JanM321/esphome-lg-controller/issues/156#issuecomment-5004138957) for an example.
 
-* rev.20270717 (July 2026)
+* rev.20260717 (July 2026)
 
 This is the current revision. Note that the pictures below are for the older revision.
 
