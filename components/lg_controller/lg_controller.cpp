@@ -253,7 +253,9 @@ void LGControllerComponent::configure_capabilities() {
 
 void LGControllerComponent::setup() {
   // Load our custom NVS storage to get the capabilities message
-  this->nvs_pref_ = global_preferences->make_preference<NVSStorage>(this->get_object_id_hash() ^ NVS_STORAGE_VERSION);
+  // make_entity_preference() moves data stored under the legacy key (object id hash ^ version) to
+  // its new key, so stored capabilities survive the switch.
+  this->nvs_pref_ = this->make_entity_preference<NVSStorage>(NVS_STORAGE_VERSION);
   this->nvs_pref_.load(&this->nvs_storage_);
 
   // Restore the temperature offset. The unit keeps its (offset) setpoint across our reboots, so

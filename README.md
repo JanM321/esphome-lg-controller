@@ -85,9 +85,11 @@ Note: an alternative for the LIN transceiver is the opto-isolator design used he
 * https://www.instructables.com/Hacking-an-LG-Ducted-Split-for-Home-Automation/
 
 # Firmware
+The controller requires ESPHome 2026.11.0 or newer. The example configuration sets `min_version`, so older versions stop with a clear message.
+
 I used the following steps to build the ESPHome firmware, flash it on the device, and add the controller in Home Assistant:
 1. Clone this repository and navigate to its root directory.
-2. Install ESPHome command line tools on Linux: https://esphome.io/guides/installing_esphome.html
+2. Install the ESPHome command line tools (2026.11.0 or newer) on Linux: https://esphome.io/guides/installing_esphome.html
 3. Ensure the Python virtual environment is activated (`source venv/bin/activate`).
 4. Copy `lg-controller-esp32-devkitc.yaml` to (for example) `lg-livingroom.yaml` and edit the `name` and `friendly_name` substitutions.
 5. Connect the ESP32 DevKitC board to your computer with a micro USB cable. This is only needed the first time, after that it can use OTA updates over wifi.

@@ -9,6 +9,8 @@ esphome:
   name: "${name}"
   friendly_name: "${friendly_name}"
   comment: "LG Heatpump Controller"
+  # The lg_controller component uses ESPHome APIs from 2026.11.0.
+  min_version: 2026.11.0
   # Automatically add the mac address to the name
   # so you can use a single firmware for all devices
   name_add_mac_suffix: True
