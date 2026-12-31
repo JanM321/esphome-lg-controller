@@ -242,11 +242,11 @@ class LgController final : public climate::Climate, public uart::UARTDevice, pub
             case LgCapability::FAN_MEDIUM_HIGH:
                 return (nvs_storage_.capabilities_message[6] & 0x10) != 0;
             case LgCapability::FAN_HIGH:
-                return true;
+                return (nvs_storage_.capabilities_message[3] & 0x04) != 0;
             case LgCapability::MODE_HEATING:
-                return (nvs_storage_.capabilities_message[2] & 0x40) != 0;
+                return (nvs_storage_.capabilities_message[2] & 0x20) != 0;
             case LgCapability::MODE_FAN:
-                return (nvs_storage_.capabilities_message[2] & 0x80) != 0;
+                return (nvs_storage_.capabilities_message[2] & 0x40) != 0;
             case LgCapability::MODE_AUTO:
                 return (nvs_storage_.capabilities_message[2] & 0x08) != 0;
             case LgCapability::MODE_DEHUMIDIFY:
