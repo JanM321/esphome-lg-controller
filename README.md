@@ -89,6 +89,9 @@ I paid about $50 for five boards, fully assembled, before any shipping and impor
 
 *Note: if you use the FeatherS3 PCB, you'll also need to make some changes to `esphome/base.yaml` for ESPHome as part of the next step. See the FeatherS3 comments in that file.*
 
+## "hardware-ESPC3Supermini" (2026)
+The PCB that was added most recently. Very compact. See [#141](https://github.com/JanM321/esphome-lg-controller/issues/141) and [#157](https://github.com/JanM321/esphome-lg-controller/pull/157) for more information.
+
 # ESPHome Firmware
 I used the following steps to build the ESPHome firmware, flash it on the device, and add the controller in Home Assistant:
 1. Clone this repository and navigate to the `esphome` directory.
