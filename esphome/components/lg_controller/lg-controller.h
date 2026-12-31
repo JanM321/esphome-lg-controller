@@ -197,6 +197,9 @@ class LgController final : public climate::Climate, public uart::UARTDevice, pub
     optional<uint32_t> sleep_timer_target_millis_{};
     bool active_reservation_ = false;
     bool ignore_sleep_timer_callback_ = false;
+    // Set while publishing the purifier state received from the bus, so that it is not treated
+    // as a local change.
+    bool ignore_purifier_callback_ = false;
 
     uint32_t NVS_STORAGE_VERSION = 2843654U; // Change version if the NVSStorage struct changes
     struct NVSStorage {
@@ -415,6 +418,10 @@ public:
         });
 
         purifier_.add_on_state_callback([this](bool) {
+            // Only a local change queues a send, not the state received from the bus.
+            if (ignore_purifier_callback_) {
+                return;
+            }
             pending_status_change_ = true;
         });
         internal_thermistor_.add_on_state_callback([this](bool) {
@@ -456,7 +463,10 @@ public:
             uint8_t b;
             UARTDevice::read_byte(&b);
         }
-        pending_status_change_ = true;
+        // A slave controller must not send a default or restored state at boot: the unit accepts
+        // it and it overrides the master. A slave takes its state from the first status message
+        // it receives and only sends when the user changes something.
+        pending_status_change_ = !slave_;
 
         // Call `update` every 6 seconds, but first wait 10 seconds.
         set_timeout("initial_send", 10000, [this]() {
@@ -751,6 +761,12 @@ private:
         }
         send_buf_[6] = (thermistor << 4) | ((uint8_t(target) - 15) & 0xf);
         send_buf_[7] = (last_recv_status_[7] & 0xC0) | uint8_t((temp - 10) * 2);
+        if (slave_) {
+            // A slave's room temperature is ignored, so don't send one. Keep the master's
+            // thermistor setting (byte 6 upper bits) and room temperature (byte 7) unchanged.
+            send_buf_[6] = (last_recv_status_[6] & 0xF0) | ((uint8_t(target) - 15) & 0xf);
+            send_buf_[7] = last_recv_status_[7];
+        }
 
         // Bytes 8-10. Initialize bytes 8-9 to 0 to not echo back timer settings set by the AC.
         send_buf_[8] = 0;
@@ -1072,7 +1088,9 @@ private:
                 return;
         }
 
+        ignore_purifier_callback_ = true;
         purifier_.publish_state(buffer[2] & 0x4);
+        ignore_purifier_callback_ = false;
 
         bool horiz_swing = buffer[2] & 0x40;
         bool vert_swing = buffer[2] & 0x80;
