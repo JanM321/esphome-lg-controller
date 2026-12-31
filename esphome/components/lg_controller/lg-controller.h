@@ -166,6 +166,8 @@ class LgController final : public climate::Climate, public uart::UARTDevice, pub
 
     uint8_t recv_buf_[MsgLen] = {};
     uint32_t recv_buf_len_ = 0;
+    // True while sliding the receive window to find the start of a message.
+    bool resyncing_ = false;
     uint32_t last_recv_millis_ = 0;
 
     // Last received 0xC8 message.
@@ -197,8 +199,6 @@ class LgController final : public climate::Climate, public uart::UARTDevice, pub
     optional<uint32_t> sleep_timer_target_millis_{};
     bool active_reservation_ = false;
     bool ignore_sleep_timer_callback_ = false;
-    // True while sliding the receive window to find the start of a message.
-    bool resyncing_ = false;
 
     uint32_t NVS_STORAGE_VERSION = 2843654U; // Change version if the NVSStorage struct changes
     struct NVSStorage {
