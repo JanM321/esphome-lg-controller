@@ -35,7 +35,7 @@ Wired controllers using the new protocol only send and receive settings and curr
 See [protocol.md](protocol.md) for information about the protocol based on reverse engineering the PREMTB001 and PREMTB100 controllers.
 
 # Hardware
-There are three different PCB designs. The "hardware-tiny" variant is most popular at this point. The "hardware-FeatherS3" PCB is a more recent addition.
+There are multiple PCB designs. The "hardware-tiny" variant is most popular at this point. The "hardware-FeatherS3" and "hardware-ESPC3Supermini" PCBs are more recent additions.
 
 ## "hardware" (original, June 2023)
 <img src="images/controller2.jpg" width="255px" alt="PCB in enclosure">
