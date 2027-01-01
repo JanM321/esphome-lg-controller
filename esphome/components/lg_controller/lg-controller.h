@@ -166,6 +166,8 @@ class LgController final : public climate::Climate, public uart::UARTDevice, pub
 
     uint8_t recv_buf_[MsgLen] = {};
     uint32_t recv_buf_len_ = 0;
+    // True while sliding the receive window to find the start of a message.
+    bool resyncing_ = false;
     uint32_t last_recv_millis_ = 0;
 
     // Last received 0xC8 message.
@@ -1285,6 +1287,28 @@ private:
             last_recv_millis_ = millis();
             recv_buf_len_++;
             if (recv_buf_len_ == MsgLen) {
+                // If the buffer is not a valid message, we probably started listening in the
+                // middle of one. Slide the window by one byte until it lines up again, instead
+                // of waiting for 15 seconds of bus silence: with another controller on the bus
+                // that silence never comes. All-zero padding is still passed through.
+                auto is_zero = [](uint8_t b) { return b == 0; };
+                uint8_t src = recv_buf_[0] & 0xE0;
+                bool plausible_start = (src == 0x20 || src == 0xA0 || src == 0xC0);
+                bool all_zero = std::all_of(recv_buf_, recv_buf_ + MsgLen, is_zero);
+                if (!all_zero && (!plausible_start || calc_checksum(recv_buf_) != recv_buf_[12])) {
+                    if (!resyncing_) {
+                        ESP_LOGW(TAG, "out of sync, realigning: %s",
+                                 format_hex_pretty(recv_buf_, MsgLen).c_str());
+                        resyncing_ = true;
+                    }
+                    memmove(recv_buf_, recv_buf_ + 1, MsgLen - 1);
+                    recv_buf_len_ = MsgLen - 1;
+                    continue;
+                }
+                if (resyncing_) {
+                    ESP_LOGI(TAG, "back in sync");
+                    resyncing_ = false;
+                }
                 process_message(recv_buf_, &had_error);
                 recv_buf_len_ = 0;
             }
